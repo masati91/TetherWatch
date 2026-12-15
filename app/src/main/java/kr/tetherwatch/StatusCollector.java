@@ -55,6 +55,7 @@ final class StatusCollector {
     private static final String ACTION_TETHER_STATE = "android.net.conn.TETHER_STATE_CHANGED";
     private static final String EXTRA_ACTIVE_TETHER = "tetherArray";
     private static final int AP_ENABLING = 12, AP_ENABLED = 13;
+    private static final String ACTION_USB_STATE = "android.hardware.usb.action.USB_STATE";
 
     /** 핫스팟 판단에 쓴 값들. #진단 문자와 설정 화면에 그대로 보여준다. */
     static final class HotspotProbe {
@@ -153,6 +154,22 @@ final class StatusCollector {
         else if (p.anyKnown()) s.hotspotOn = false;
         // 연결 기기 수는 와이파이 핫스팟일 때만 센다
         if (wifi) s.clients = countClients(apIfaceNames(p));
+    }
+
+    /**
+     * USB 케이블 상태 (시스템이 남겨 두는 USB 상태 방송을 읽음).
+     * "PC인식" = 노트북이 휴대폰을 장치로 인식함, "연결됨" = 연결은 됐지만 인식 전, "없음", "?" = 못 읽음.
+     */
+    static String usbCableText(Context c) {
+        try {
+            Intent i = c.registerReceiver(null, new IntentFilter(ACTION_USB_STATE));
+            if (i == null) return "?";
+            if (i.getBooleanExtra("configured", false)) return "PC인식";
+            if (i.getBooleanExtra("connected", false)) return "연결됨";
+            return "없음";
+        } catch (Throwable t) {
+            return "?";
+        }
     }
 
     private static boolean isUsbTether(String name) {

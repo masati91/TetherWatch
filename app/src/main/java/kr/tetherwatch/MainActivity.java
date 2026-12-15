@@ -2,6 +2,7 @@ package kr.tetherwatch;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.KeyguardManager;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Typeface;
@@ -65,6 +66,12 @@ public class MainActivity extends Activity {
         }));
         root.addView(button("배터리 최적화에서 제외", new View.OnClickListener() {
             @Override public void onClick(View v) { requestIgnoreBattery(); }
+        }));
+        root.addView(label("#USB켬·#USB끔 문자로 USB 테더링을 켜고 끄려면 접근성 권한이 필요합니다. "
+                + "설치된 앱(또는 설치된 서비스)에서 '테더링 지킴이'를 켜세요. "
+                + "화면잠금은 '없음'이나 '드래그'여야 합니다."));
+        root.addView(button("접근성 설정 열기 (USB 원격 켜기·끄기)", new View.OnClickListener() {
+            @Override public void onClick(View v) { open(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)); }
         }));
 
         root.addView(header("2. 설정"));
@@ -196,10 +203,17 @@ public class MainActivity extends Activity {
         boolean usage = StatusCollector.hasUsageAccess(this);
         PowerManager pm = getSystemService(PowerManager.class);
         boolean battery = pm != null && pm.isIgnoringBatteryOptimizations(getPackageName());
+        boolean a11yOn = UsbTetherService.isEnabledInSettings(this);
+        String a11y = UsbTetherService.isRunning() ? "[O]" : (a11yOn ? "[…]" : "[X]");
+        KeyguardManager km = getSystemService(KeyguardManager.class);
+        boolean secureLock = km != null && km.isKeyguardSecure();
         permsInfo.setText(mark(sms) + " 문자 받기·보내기\n"
                 + mark(phone) + " 통신 상태 읽기 (LTE, 데이터 켜짐)\n"
                 + mark(usage) + " 데이터 사용량 읽기\n"
-                + mark(battery) + " 배터리 최적화 제외");
+                + mark(battery) + " 배터리 최적화 제외\n"
+                + a11y + " 접근성 (#USB켬·#USB끔)" + (a11yOn && !UsbTetherService.isRunning() ? " 연결 대기 중" : "") + "\n"
+                + mark(!secureLock) + " 화면잠금 없음·드래그 (#USB켬·#USB끔)"
+                + "\n   USB 케이블: " + StatusCollector.usbCableText(this));
     }
 
     private void refreshLog() {

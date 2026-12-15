@@ -55,6 +55,8 @@ public class SmsReceiver extends BroadcastReceiver {
         if (t.equals("#알림켬")) return "on";
         if (t.equals("#도움")) return "help";
         if (t.equals("#진단")) return "diag";
+        if (t.equalsIgnoreCase("#USB켬")) return "usbon";
+        if (t.equalsIgnoreCase("#USB끔")) return "usboff";
         return null;
     }
 
@@ -74,10 +76,16 @@ public class SmsReceiver extends BroadcastReceiver {
                 reply = "자동알림 켜짐";
                 break;
             case "diag":
-                reply = "핫스팟진단 " + StatusCollector.probeHotspot(c).summary();
+                reply = "핫스팟진단 " + StatusCollector.probeHotspot(c).summary()
+                        + " USB:" + StatusCollector.usbCableText(c);
+                break;
+            case "usbon":
+            case "usboff":
+                reply = UsbTetherService.request(c, command.equals("usbon"), sender);
+                if (reply == null) return; // 스위치를 누른 뒤 결과를 따로 답장한다
                 break;
             default:
-                reply = "명령: " + Prefs.keyword(c) + " #알림켬 #알림끔 #진단";
+                reply = "명령: " + Prefs.keyword(c) + " #USB켬 #USB끔 #알림켬 #알림끔 #진단";
                 break;
         }
         SmsSender.send(c, sender, reply);

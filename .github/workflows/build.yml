@@ -49,6 +49,13 @@ jobs:
       - name: Releases에 최신 APK 올리기 (폰에서 바로 내려받기)
         env:
           GH_TOKEN: ${{ github.token }}
+        # main 브랜치는 latest(평소 쓰는 버전), 다른 브랜치는 test(시험용)로 올린다.
         run: |
-          gh release delete latest --yes --cleanup-tag || true
-          gh release create latest TetherWatch.apk --title "최신 APK" --notes "자동 빌드 ${GITHUB_SHA::7}"
+          if [ "$GITHUB_REF_NAME" = "main" ]; then
+            TAG=latest; TITLE="최신 APK"; EXTRA=""
+          else
+            TAG=test; TITLE="시험용 APK ($GITHUB_REF_NAME)"; EXTRA="--prerelease"
+          fi
+          gh release delete "$TAG" --yes --cleanup-tag || true
+          gh release create "$TAG" TetherWatch.apk --target "$GITHUB_SHA" $EXTRA \
+            --title "$TITLE" --notes "자동 빌드 $GITHUB_REF_NAME ${GITHUB_SHA::7}"

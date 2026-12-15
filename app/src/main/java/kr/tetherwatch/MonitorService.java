@@ -32,6 +32,9 @@ public class MonitorService extends Service {
     private static final int LOW_BATTERY = 20;
     private static final long BOOT_ALERT_AFTER_MS = 120_000L;
 
+    /** #USB끔으로 일부러 껐다는 표시. 이때는 [핫스팟꺼짐] 알림을 보내지 않는다. */
+    static final String PREF_OFF_BY_COMMAND = "tetherOffByCommand";
+
     private HandlerThread thread;
     private Handler handler;
     private PowerManager.WakeLock wakeLock;
@@ -133,11 +136,18 @@ public class MonitorService extends Service {
             lastCharging = s.charging;
         } else {
             // 핫스팟: 한 번이라도 켜진 걸 본 뒤에 꺼지면 알림
+            boolean offByCommand = Prefs.sp(this).getBoolean(PREF_OFF_BY_COMMAND, false);
             if (Boolean.TRUE.equals(s.hotspotOn)) {
                 if (hotspotAlerted) events.add("핫스팟켜짐");
                 hotspotAlerted = false;
                 hotspotOffTicks = 0;
                 hotspotSeenOn = true;
+                if (offByCommand) Prefs.sp(this).edit().remove(PREF_OFF_BY_COMMAND).apply();
+            } else if (Boolean.FALSE.equals(s.hotspotOn) && offByCommand) {
+                // #USB끔으로 일부러 껐으면 알리지 않고, 다시 켜질 때까지 기다린다.
+                hotspotSeenOn = false;
+                hotspotOffTicks = 0;
+                Prefs.sp(this).edit().remove(PREF_OFF_BY_COMMAND).apply();
             } else if (Boolean.FALSE.equals(s.hotspotOn) && hotspotSeenOn) {
                 hotspotOffTicks++;
                 if (hotspotOffTicks == HOTSPOT_OFF_TICKS) {

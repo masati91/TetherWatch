@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">테더링 지킴이</string>
+    <string name="a11y_desc">등록된 번호에서 #USB켬 또는 #USB끔 문자가 오면, 설정의 USB 테더링 스위치를 사람 대신 누르고 결과를 문자로 답합니다. 설정 앱 화면만 살펴보며, 화면 내용을 저장하거나 밖으로 보내지 않습니다.</string>
 </resources>
