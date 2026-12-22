@@ -77,15 +77,17 @@ public class SmsReceiver extends BroadcastReceiver {
                 break;
             case "diag":
                 reply = "핫스팟진단 " + StatusCollector.probeHotspot(c).summary()
-                        + " USB:" + StatusCollector.usbCableText(c);
+                        + " USB:" + StatusCollector.usbCableText(c) + " " + Prefs.version(c);
                 break;
             case "usbon":
             case "usboff":
-                reply = UsbTetherService.request(c, command.equals("usbon"), sender);
-                if (reply == null) return; // 스위치를 누른 뒤 결과를 따로 답장한다
+                boolean on = command.equals("usbon");
+                reply = UsbTetherService.request(c, on, sender);
+                // 작업을 시작했으면 받았다는 답장을 먼저 보내고, 결과는 스위치를 누른 뒤 따로 보낸다.
+                if (reply == null) reply = "USB테더링 " + (on ? "켜는" : "끄는") + " 중. 30초쯤 뒤 결과를 답장합니다";
                 break;
             default:
-                reply = "명령: " + Prefs.keyword(c) + " #USB켬 #USB끔 #알림켬 #알림끔 #진단";
+                reply = "명령: " + Prefs.keyword(c) + " #USB켬 #USB끔 #알림켬 #알림끔 #진단 (" + Prefs.version(c) + ")";
                 break;
         }
         SmsSender.send(c, sender, reply);

@@ -101,6 +101,16 @@ final class Prefs {
         return s == null ? "" : s;
     }
 
+    /** 설치된 빌드 이름 (예: "빌드9시험"). */
+    static String version(Context c) {
+        try {
+            String v = c.getPackageManager().getPackageInfo(c.getPackageName(), 0).versionName;
+            return v == null ? "?" : v;
+        } catch (Exception e) {
+            return "?";
+        }
+    }
+
     static String last4(String number) {
         String n = normalize(number);
         return n.length() <= 4 ? n : "…" + n.substring(n.length() - 4);

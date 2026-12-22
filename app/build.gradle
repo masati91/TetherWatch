@@ -12,7 +12,10 @@ android {
         // 갤럭시 노트9(안드로이드 10)에 맞춤. 숨김 API(핫스팟 상태) 사용과 백그라운드 제한 회피를 위해 29로 고정.
         targetSdk 29
         versionCode 1
-        versionName '1.0'
+        // 어떤 빌드가 깔려 있는지 문자(#도움, #진단)와 설정 화면에서 보이도록 GitHub 빌드 번호를 붙인다.
+        def runNo = System.getenv('GITHUB_RUN_NUMBER')
+        def branch = System.getenv('GITHUB_REF_NAME')
+        versionName runNo ? ('빌드' + runNo + (branch == 'main' ? '' : '시험')) : '로컬'
     }
 
     // 같은 키로 서명해야 나중에 새 버전을 덮어 설치할 수 있다.

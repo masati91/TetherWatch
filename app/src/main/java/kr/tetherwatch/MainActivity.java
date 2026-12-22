@@ -38,7 +38,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setTitle("테더링 지킴이");
+        setTitle("테더링 지킴이 (" + Prefs.version(this) + ")");
 
         ScrollView scroll = new ScrollView(this);
         LinearLayout root = new LinearLayout(this);
