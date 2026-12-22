@@ -31,6 +31,7 @@ public class UsbTetherService extends AccessibilityService {
     private static final long POLL_MS = 700;
     private static final long TIMEOUT_MS = 30_000;   // 스위치를 찾을 때까지
     private static final long VERIFY_MS = 15_000;    // 누른 뒤 실제로 바뀔 때까지
+    private static final long DISABLED_MS = 5_000;   // 스위치가 회색일 때 풀리기를 기다리는 시간
 
     /** "USB 테더링" 항목 이름 (공백 없애고 소문자로 비교). */
     private static final String[] USB_LABELS = {"usb테더링", "usbtethering"};
@@ -50,6 +51,7 @@ public class UsbTetherService extends AccessibilityService {
         boolean screenWasOff;
         boolean sawSettings;
         long clickedAt;
+        long disabledSince;
         int navClicks, scrolls;
         boolean confirmClicked;
 
@@ -219,6 +221,12 @@ public class UsbTetherService extends AccessibilityService {
                     && (row == null || row.isEnabled())
                     && (sw == null || sw.isEnabled());
             if (!enabled) {
+                // 화면이 막 열렸을 때 잠깐 회색일 수 있어서 바로 실패로 보지 않는다.
+                if (j.disabledSince == 0) j.disabledSince = now;
+                if (now - j.disabledSince < DISABLED_MS) {
+                    main.postDelayed(poll, POLL_MS);
+                    return;
+                }
                 finishJob(false, "스위치가 회색(노트북 꺼짐/USB 미연결?)");
                 return;
             }
